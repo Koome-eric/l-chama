@@ -4,6 +4,7 @@ import { auth } from '@clerk/nextjs/server';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { MobileNav, type NavLink } from '@/components/MobileNav';
+import { HeaderTopState } from '@/components/HeaderTopState';
 
 // "Start a chama" is the header's main button, so it is not repeated here.
 const NAV_LINKS: NavLink[] = [
@@ -36,8 +37,13 @@ export default async function LChamaHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur">
-      <div className="container mx-auto flex items-center justify-between gap-4 px-4 lg:px-6 py-3">
+    <header
+      id="site-header"
+      data-top="true"
+      className="site-header sticky top-0 z-50 w-full border-b bg-background/85 backdrop-blur-xl"
+    >
+      <HeaderTopState />
+      <div className="container mx-auto flex h-[4.5rem] items-center justify-between gap-4 px-4 lg:px-6">
         <Link href="/" className="flex shrink-0 items-center">
           <Image
             src="/lchama-logo.png"
@@ -45,7 +51,7 @@ export default async function LChamaHeader() {
             width={155}
             height={77}
             priority
-            className="h-9 w-auto dark:hidden"
+            className="logo-light h-9 w-auto dark:hidden"
           />
           <Image
             src="/lchama-logo-dark.png"
@@ -53,37 +59,40 @@ export default async function LChamaHeader() {
             width={155}
             height={77}
             priority
-            className="hidden h-9 w-auto dark:block"
+            className="logo-dark hidden h-9 w-auto dark:block"
           />
         </Link>
 
-        <nav aria-label="Main" className="hidden xl:flex items-center gap-6 text-sm font-medium text-muted-foreground">
+        <nav aria-label="Main" className="hidden xl:flex items-center gap-1 text-[13.5px] font-medium">
           {NAV_LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="hover:text-foreground transition-colors">
+            <Link key={l.href} href={l.href} className="nav-link rounded-full px-3.5 py-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
               {l.label}
             </Link>
           ))}
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <ThemeToggle />
+          <span className="hdr-on-hero"><ThemeToggle /></span>
           <div className="hidden sm:flex items-center gap-2 sm:gap-3">
             {isSignedIn ? (
-              <Button asChild size="sm">
+              <Button asChild size="sm" className="h-10 rounded-full bg-lime-brand px-5 font-semibold text-[hsl(var(--lime-foreground))] hover:brightness-105">
                 <Link href="/panel">My Chama</Link>
               </Button>
             ) : (
               <>
-                <Button asChild size="sm" variant="ghost">
-                  <Link href="/sign-in">Sign In</Link>
-                </Button>
-                <Button asChild size="sm">
+                <Link
+                  href="/sign-in"
+                  className="nav-link rounded-full px-4 py-2 text-[13.5px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                >
+                  Sign In
+                </Link>
+                <Button asChild size="sm" className="h-10 rounded-full bg-lime-brand px-5 font-semibold text-[hsl(var(--lime-foreground))] hover:brightness-105">
                   <Link href="/start">Start a Chama</Link>
                 </Button>
               </>
             )}
           </div>
-          <MobileNav links={MOBILE_LINKS} isSignedIn={isSignedIn} />
+          <span className="hdr-on-hero"><MobileNav links={MOBILE_LINKS} isSignedIn={isSignedIn} /></span>
         </div>
       </div>
     </header>

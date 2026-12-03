@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import LChamaHeader from '@/components/LChamaHeader';
 import LChamaFooter from '@/components/LChamaFooter';
@@ -70,88 +70,138 @@ export default async function LandingPage() {
     <div className="flex flex-col min-h-screen bg-background">
       <LChamaHeader />
       <main className="flex-1">
-        {/* HERO — three clear entry choices on the left, a sample ledger on the right */}
-        <section className="relative overflow-hidden bg-fintech-mesh">
-          <div className="container mx-auto px-4 py-16 md:py-24">
-            <HeroReveal>
-              <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-14 items-center">
-                <div>
-                  <HeroRevealItem>
-                    <h1 className="font-headline text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.06] tracking-tight">
-                      Your chama&apos;s money, on the record.
-                    </h1>
-                  </HeroRevealItem>
-                  <HeroRevealItem>
-                    <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-                      Collect monthly contributions, guarantee each other&apos;s loans and see every shilling in one shared ledger.
-                    </p>
-                  </HeroRevealItem>
+        {/* HERO — full-bleed banner under the transparent header; copy on the
+            left, the group photo on the right, small cards floating over it */}
+        <section
+          data-hero
+          className="relative -mt-[4.5rem] flex min-h-[100svh] flex-col overflow-hidden bg-[#030c1c] text-white"
+        >
+          {/* Banner. Its left edge is the same navy as the section, so it
+              dissolves into the page; on phones it sits at the bottom. */}
+          <Image
+            src="/images/lchama-hero-banner.webp"
+            alt="Members of a chama laughing together over a phone"
+            fill
+            priority
+            sizes="100vw"
+            className="hero-banner scale-[1.03] object-contain object-bottom md:object-right"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,#030c1c_0%,rgba(3,12,28,0.82)_34%,rgba(3,12,28,0.12)_70%,transparent_100%)] max-md:bg-[linear-gradient(180deg,rgba(3,12,28,0.55)_0%,rgba(3,12,28,0.92)_38%,rgba(3,12,28,0.2)_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(3,12,28,0.6)_0%,transparent_22%,transparent_70%,rgba(3,12,28,0.7)_100%)]" />
+          <div aria-hidden="true" className="hero-atmosphere pointer-events-none absolute inset-0" />
 
-                  <HeroRevealItem className="mt-8 max-w-xl">
+          {/* Floating note — sample ledger, top right */}
+          <div className="absolute right-6 top-32 z-10 hidden w-64 items-start gap-3 rounded-2xl bg-white/95 p-4 text-[hsl(222_47%_11%)] shadow-xl backdrop-blur lg:flex xl:right-12">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-lime-brand">
+              <ShieldCheck className="h-[18px] w-[18px]" />
+            </span>
+            <div>
+              <p className="text-[11px] font-medium text-slate-500">Sunrise Chama · 12 members</p>
+              <p className="font-figures text-lg font-bold leading-tight">KES 85,000</p>
+              <p className="text-[11px] text-slate-500">Saved this cycle · sample data</p>
+            </div>
+          </div>
+
+          <div className="container relative z-10 mx-auto flex flex-1 flex-col justify-center px-4 pb-72 pt-32 md:pb-28 lg:px-6">
+            <HeroReveal>
+              <div className="max-w-3xl">
+                <HeroRevealItem>
+                  <span className="inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80">
+                    <span className="h-1.5 w-1.5 rounded-full bg-lime-brand shadow-[0_0_10px_hsl(var(--lime))]" />
+                    L-Chama by Ludeva · Group savings &amp; loans
+                  </span>
+                </HeroRevealItem>
+
+                <HeroRevealItem>
+                  <h1 className="hero-heading mt-6 text-[2.15rem] sm:text-[2.85rem] lg:text-[4rem]">
+                    Your chama&apos;s
+                    <br />
+                    money, on the{' '}
+                    <span className="text-lime-gradient">record.</span>
+                  </h1>
+                </HeroRevealItem>
+
+                <HeroRevealItem>
+                  <p className="mt-7 max-w-xl text-[15px] leading-relaxed text-white/75 sm:text-base">
+                    Collect monthly contributions, guarantee each other&apos;s loans and see every shilling in one shared ledger.
+                  </p>
+                </HeroRevealItem>
+
+                <HeroRevealItem className="mt-9">
+                  <div className="flex flex-col gap-3 sm:flex-row">
                     {hasAccount ? (
-                      <Button asChild size="lg">
+                      <Button asChild size="lg" className="h-12 rounded-full bg-lime-brand px-7 font-semibold text-[hsl(var(--lime-foreground))] hover:brightness-105">
                         <Link href={ctaHref}>
-                          {alreadyOnboarded ? 'Go to my chama' : 'Continue setup'} <ArrowRight />
+                          {alreadyOnboarded ? 'Go to my chama' : 'Continue setup'} <ArrowUpRight />
                         </Link>
                       </Button>
                     ) : (
-                      <ul className="divide-y rounded-2xl border bg-card/80 backdrop-blur-sm">
-                        {[
-                          { t: 'Start a chama', d: 'Set up your group in minutes, free.', href: '/start', primary: true },
-                          { t: 'Join my chama', d: 'Already invited? Paste your invite link.', href: '/join' },
-                          { t: 'Explore products', d: 'Savings, shares, junior accounts, cover and loans.', href: '/products' },
-                        ].map((o) => (
-                          <li key={o.t}>
-                            <Link
-                              href={o.href}
-                              className="group flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-primary/[0.04] first:rounded-t-2xl last:rounded-b-2xl"
-                            >
-                              <span>
-                                <span className={`block font-headline text-lg font-semibold ${o.primary ? 'text-primary' : ''}`}>{o.t}</span>
-                                <span className="block text-sm text-muted-foreground">{o.d}</span>
-                              </span>
-                              <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
+                      <>
+                        <Button asChild size="lg" className="h-12 rounded-full bg-lime-brand px-7 font-semibold text-[hsl(var(--lime-foreground))] hover:brightness-105">
+                          <Link href="/start">
+                            Start a chama <ArrowUpRight />
+                          </Link>
+                        </Button>
+                        <Button
+                          asChild
+                          size="lg"
+                          variant="outline"
+                          className="h-12 rounded-full border-white/30 bg-white/10 px-7 text-white backdrop-blur hover:border-white hover:bg-white hover:text-[hsl(222_80%_10%)]"
+                        >
+                          <Link href="/join">
+                            Join my chama <ArrowUpRight />
+                          </Link>
+                        </Button>
+                      </>
                     )}
-                  </HeroRevealItem>
+                  </div>
+                  <Link
+                    href="/products"
+                    className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-white/80 underline-offset-4 transition-colors hover:text-white hover:underline"
+                  >
+                    Explore products, loans and rates <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </HeroRevealItem>
 
-                  <HeroRevealItem className="mt-6">
-                    <p className="text-sm text-muted-foreground">
-                      Already have a Ludeva account?{' '}
-                      <a
-                        href={LUDEVA_LOGIN_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-foreground underline underline-offset-4"
-                      >
-                        Log in to your Ludeva account
-                      </a>
-                    </p>
-                  </HeroRevealItem>
-
+                <HeroRevealItem className="mt-6">
+                  <p className="text-sm text-white/65">
+                    Already have a Ludeva account?{' '}
+                    <a
+                      href={LUDEVA_LOGIN_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-white underline underline-offset-4"
+                    >
+                      Log in to your Ludeva account
+                    </a>
+                  </p>
                   {totalPooled > 0 && (
-                    <HeroRevealItem className="mt-6">
-                      <p className="text-sm text-muted-foreground">
-                        <span className="font-figures font-semibold text-foreground">KES <CountUp value={totalPooled} /></span>{' '}
-                        pooled across {activeChamaCount} chama{activeChamaCount === 1 ? '' : 's'}
-                      </p>
-                    </HeroRevealItem>
+                    <p className="mt-2 text-sm text-white/65">
+                      <span className="font-figures font-semibold text-white">KES <CountUp value={totalPooled} /></span>{' '}
+                      pooled across {activeChamaCount} chama{activeChamaCount === 1 ? '' : 's'}
+                    </p>
                   )}
-                </div>
-
-                <HeroRevealItem className="relative">
-                  <HeroVisual />
                 </HeroRevealItem>
               </div>
             </HeroReveal>
+
+            {/* Cards — floated bottom-right on desktop only */}
+            <div className="absolute bottom-24 right-6 hidden w-[34rem] grid-cols-2 gap-3 lg:grid xl:right-12">
+              <HeroCard href="/products" index="01 / Save together" title="Every shilling on the record." body="Contributions and reconciliation in one shared ledger." />
+              <HeroCard href="/loans" index="02 / Borrow together" title="Loans your people vouch for." body="Guarantors and official sign-off, not a credit score." />
+            </div>
+          </div>
+
+          <div className="container relative z-10 mx-auto flex items-center justify-between px-4 pb-7 text-[11px] font-medium uppercase tracking-[0.18em] text-white/70 lg:px-6">
+            <span>L-Chama / By Ludeva</span>
+            <a href="#trust" className="inline-flex items-center gap-1.5 transition-colors hover:text-white">
+              Scroll to explore <ArrowDown className="h-3.5 w-3.5" />
+            </a>
           </div>
         </section>
 
         {/* Plain-fact trust strip — no borrowed logos */}
-        <section aria-label="Who is behind L-Chama" className="border-y bg-card">
+        <section id="trust" aria-label="Who is behind L-Chama" className="border-y bg-card scroll-mt-0">
           <div className="container mx-auto px-4 py-5 flex flex-wrap items-center justify-center gap-x-10 gap-y-2 text-sm text-muted-foreground">
             <span>Built and run by <strong className="text-foreground">Ludeva Plc</strong></span>
             <span>Deposits and loans paid by <strong className="text-foreground">M-Pesa</strong></span>
@@ -290,42 +340,15 @@ export default async function LandingPage() {
 // shield for the guaranteed loans, coins for the pooled savings) with a small
 // floating ledger card on top. The card is static, clearly labelled sample
 // data, so the hero never depends on live (possibly zero) numbers.
-function HeroVisual() {
-  const rows = [
-    { who: 'Wanjiru K.', what: 'Monthly contribution', amt: '+ 5,000' },
-    { who: 'Peter M.', what: 'Loan repayment, week 3', amt: '+ 4,200' },
-  ];
+function HeroCard({ href, index, title, body }: { href: string; index: string; title: string; body: string }) {
   return (
-    <div className="relative mx-auto w-full max-w-lg pb-16 sm:pb-12" aria-label="Illustration of a chama with a sample ledger">
-      <Image
-        src="/images/hero-chama.svg"
-        alt="Members of a chama gathered around a shield with a check mark, surrounded by coins"
-        width={960}
-        height={760}
-        priority
-        className="w-full h-auto rounded-[2rem] shadow-2xl shadow-primary/20"
-      />
-      <div className="absolute -bottom-2 left-3 right-3 sm:left-auto sm:-right-6 sm:w-80 overflow-hidden rounded-2xl border bg-card shadow-xl">
-        <div className="flex items-end justify-between gap-3 bg-brand-dark px-5 py-3.5">
-          <div>
-            <p className="text-xs text-white/70">Sunrise Chama · 12 members</p>
-            <p className="mt-0.5 font-figures text-2xl font-bold">KES 85,000</p>
-          </div>
-          <p className="text-xs text-white/60">Savings this cycle</p>
-        </div>
-        <ul className="divide-y">
-          {rows.map((r) => (
-            <li key={r.who} className="flex items-center justify-between gap-3 px-5 py-2.5">
-              <span>
-                <span className="block text-sm font-medium">{r.who}</span>
-                <span className="block text-xs text-muted-foreground">{r.what}</span>
-              </span>
-              <span className="font-figures text-sm font-semibold text-primary">{r.amt}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="border-t bg-muted/40 px-5 py-2 text-[11px] text-muted-foreground">Sample data for illustration</p>
-      </div>
-    </div>
+    <Link href={href} className="hero-card group rounded-2xl p-5 transition-all duration-300 hover:-translate-y-1">
+      <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">{index}</p>
+      <p className="mt-3 flex items-start justify-between gap-2 font-headline text-base font-semibold leading-snug">
+        {title}
+        <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--chama-green))] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+      </p>
+      <p className="mt-1.5 text-[12.5px] leading-snug text-slate-600">{body}</p>
+    </Link>
   );
 }

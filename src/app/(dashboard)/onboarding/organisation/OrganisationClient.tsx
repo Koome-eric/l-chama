@@ -14,7 +14,7 @@ import { PrivacyConsent } from '@/components/PrivacyConsent';
 import { GroupProfileFields } from '@/components/GroupProfileFields';
 import { EMPTY_GROUP_PROFILE, isGroupProfileDraftComplete, type GroupProfileDraft } from '@/lib/group-profile';
 import { premiumInput, premiumTextarea } from '@/components/premium-form';
-import { CheckCircle2, Globe, HeartHandshake } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Globe, HeartHandshake } from 'lucide-react';
 
 const OBJECTIVES: { key: string; label: string }[] = [
   { key: 'BUY_ASSETS', label: 'Saving to buy assets' },
@@ -258,18 +258,28 @@ export function OrganisationClient() {
       </Card>
 
       <Card className="rounded-2xl shadow-sm">
-        <CardContent className="space-y-5 p-6">
-          <div>
-            <h2 className="font-headline font-semibold text-lg">Group profile (KYC)</h2>
-            <p className="text-sm text-muted-foreground">
-              Where your group is, who its members are, and how it saves and borrows. You can update these later from the Team page.
-            </p>
-          </div>
-          <GroupProfileFields
-            value={profileDraft}
-            showMemberCount={false}
-            onChange={(patch) => setGroupProfile((d) => ({ ...d, ...patch }))}
-          />
+        <CardContent className="p-0">
+          <details className="group">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
+              <span>
+                <span className="block font-headline text-lg font-semibold">Group profile (KYC)</span>
+                <span className="mt-1 block text-sm text-muted-foreground">
+                  {isGroupProfileDraftComplete(profileDraft) ? 'Complete' : 'Required to submit'}
+                </span>
+              </span>
+              <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="space-y-5 px-6 pb-6">
+              <p className="text-sm text-muted-foreground">
+                Where your group is, who its members are, and how it saves and borrows. You can update these later from the Team page.
+              </p>
+              <GroupProfileFields
+                value={profileDraft}
+                showMemberCount={false}
+                onChange={(patch) => setGroupProfile((d) => ({ ...d, ...patch }))}
+              />
+            </div>
+          </details>
         </CardContent>
       </Card>
 

@@ -203,3 +203,105 @@
     color: hsl(210 40% 98%);
   }
 }
+
+
+/* ───────── L-Chama hero + transparent header ─────────
+   Brand accents come from the logo: navy, teal and lime green. */
+:root {
+  --lime: 100 72% 58%;
+  --lime-foreground: 222 80% 8%;
+  --teal: 177 100% 36%;
+}
+
+@layer utilities {
+  .bg-lime-brand { background-color: hsl(var(--lime)); color: hsl(var(--lime-foreground)); }
+  .text-lime-brand { color: hsl(var(--lime)); }
+  .text-lime-gradient {
+    background-image: linear-gradient(120deg, hsl(96 85% 70%), hsl(112 62% 52%));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero-heading {
+    font-family: var(--font-jakarta), var(--font-inter), sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+  .hero-banner {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 75%, #000 92%);
+    mask-image: linear-gradient(to bottom, transparent 0%, transparent 75%, #000 92%);
+  }
+  @media (min-width: 768px) {
+    .hero-banner {
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 30%);
+    }
+  }
+  .hero-atmosphere {
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .hero-atmosphere::before,
+  .hero-atmosphere::after {
+    position: absolute;
+    width: clamp(24rem, 55vw, 52rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    content: "";
+    filter: blur(72px);
+    will-change: transform, opacity;
+  }
+  .hero-atmosphere::before {
+    top: 8%;
+    left: -18%;
+    background: radial-gradient(circle, hsl(var(--teal) / 0.24), transparent 68%);
+    animation: hero-glow-drift 24s ease-in-out infinite alternate;
+  }
+  .hero-atmosphere::after {
+    right: -24%;
+    bottom: -66%;
+    width: clamp(28rem, 60vw, 58rem);
+    background: radial-gradient(circle, hsl(212 88% 48% / 0.24), transparent 68%);
+    animation: hero-glow-drift-reverse 30s ease-in-out infinite alternate;
+  }
+  @keyframes hero-glow-drift {
+    from { transform: translate3d(-3%, -2%, 0) scale(0.94); opacity: 0.65; }
+    to { transform: translate3d(8%, 6%, 0) scale(1.08); opacity: 1; }
+  }
+  @keyframes hero-glow-drift-reverse {
+    from { transform: translate3d(4%, 2%, 0) scale(1.04); opacity: 0.6; }
+    to { transform: translate3d(-7%, -5%, 0) scale(0.92); opacity: 0.95; }
+  }
+  .hero-card {
+    background: hsl(40 45% 97% / 0.97);
+    color: hsl(222 47% 11%);
+    box-shadow: 0 18px 50px -18px rgb(0 0 20 / 0.6);
+  }
+}
+
+/* Solid frosted bar by default; transparent with white text while a page
+   hero ([data-hero]) is at the very top. Pure CSS (:has) so the server
+   markup is already correct — no flash on hydration. */
+.site-header {
+  transition: background-color .3s ease, border-color .3s ease, box-shadow .3s ease, backdrop-filter .3s ease;
+}
+body:has([data-hero]) .site-header[data-top="true"] {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body:has([data-hero]) .site-header[data-top="true"] .nav-link,
+body:has([data-hero]) .site-header[data-top="true"] .hdr-on-hero > div > button[aria-controls] {
+  color: rgba(255, 255, 255, 0.86) !important;
+}
+body:has([data-hero]) .site-header[data-top="true"] .nav-link:hover,
+body:has([data-hero]) .site-header[data-top="true"] .hdr-on-hero > div > button[aria-controls]:hover {
+  color: #fff !important;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+body:has([data-hero]) .site-header[data-top="true"] .logo-light { display: none !important; }
+body:has([data-hero]) .site-header[data-top="true"] .logo-dark { display: block !important; }
